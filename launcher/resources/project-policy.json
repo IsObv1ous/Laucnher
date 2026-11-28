@@ -1,0 +1,7 @@
+{
+    "enabled": false,
+    "minecraftVersion": "1.21.1",
+    "modLoader": "forge",
+    "forgeVersion": "",
+    "mods": []
+}

@@ -46,6 +46,7 @@
 #include "minecraft/PackProfile.h"
 #include "minecraft/WorldList.h"
 #include "minecraft/auth/AccountList.h"
+#include "project/ProjectPolicy.h"
 #include "settings/Setting.h"
 
 MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QWidget* parent)
@@ -82,6 +83,13 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
         m_ui->perfomanceGroupBox->setCheckable(true);
         m_ui->gameTimeGroupBox->setCheckable(true);
         m_ui->legacySettingsGroupBox->setCheckable(true);
+
+        if (ProjectPolicy::current().enabled()) {
+            // A project distribution owns the Minecraft version and loader.
+            m_ui->latestMCVersionGroupBox->setChecked(false);
+            m_ui->latestMCVersionGroupBox->setEnabled(false);
+            m_ui->loaderGroup->setEnabled(false);
+        }
 
         m_quickPlaySingleplayer = m_instance->traits().contains("feature:is_quick_play_singleplayer");
         if (m_quickPlaySingleplayer) {
@@ -126,7 +134,8 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
         }
         auto latestVersion = m_instance->settings()->getSetting("UseLatestMinecraftVersion");
         connect(latestVersion.get(), &Setting::SettingChanged, this, [this](const Setting&, const QVariant&) {
-            m_ui->latestMCVersionGroupBox->setChecked(m_instance->settings()->get("UseLatestMinecraftVersion").toBool());
+            const bool projectMode = ProjectPolicy::current().enabled();
+            m_ui->latestMCVersionGroupBox->setChecked(!projectMode && m_instance->settings()->get("UseLatestMinecraftVersion").toBool());
         });
     }
 
@@ -313,7 +322,8 @@ void MinecraftSettingsWidget::loadSettings()
             c->blockSignals(false);
         }
 
-        m_ui->latestMCVersionGroupBox->setChecked(settings->get("UseLatestMinecraftVersion").toBool());
+        const bool useLatestMinecraftVersion = !ProjectPolicy::current().enabled() && settings->get("UseLatestMinecraftVersion").toBool();
+        m_ui->latestMCVersionGroupBox->setChecked(useLatestMinecraftVersion);
         auto autoUpdateType = settings->get("UseLatestMinecraftVersionType").toString() == "release";
         m_ui->releaseRadioButton->setChecked(autoUpdateType);
         m_ui->anyRadioButton->setChecked(!autoUpdateType);
@@ -512,7 +522,8 @@ void MinecraftSettingsWidget::saveSettings()
             settings->reset("InstanceAccountId");
         }
 
-        settings->set("UseLatestMinecraftVersion", m_ui->latestMCVersionGroupBox->isChecked());
+        const bool useLatestMinecraftVersion = !ProjectPolicy::current().enabled() && m_ui->latestMCVersionGroupBox->isChecked();
+        settings->set("UseLatestMinecraftVersion", useLatestMinecraftVersion);
         settings->set("UseLatestMinecraftVersionType", m_ui->releaseRadioButton->isChecked() ? "release" : "any");
     }
 

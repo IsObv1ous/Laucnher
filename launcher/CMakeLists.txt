@@ -38,6 +38,10 @@ set(CORE_SOURCES
     PSaveFile.h
     EnumWrapper.h
 
+    # Project distribution policy
+    project/ProjectPolicy.h
+    project/ProjectPolicy.cpp
+
     # Basic instance manipulation tasks (derived from InstanceTask)
     InstanceCopyPrefs.h
     InstanceCopyPrefs.cpp
@@ -263,6 +267,8 @@ set(MINECRAFT_SOURCES
     minecraft/launch/ReconstructAssets.h
     minecraft/launch/ScanModFolders.cpp
     minecraft/launch/ScanModFolders.h
+    minecraft/launch/ProjectPolicyCheck.cpp
+    minecraft/launch/ProjectPolicyCheck.h
     minecraft/launch/VerifyJavaInstall.cpp
     minecraft/launch/VerifyJavaInstall.h
     minecraft/launch/AutoInstallJava.cpp
@@ -1203,6 +1209,7 @@ qt_add_resources(LAUNCHER_RESOURCES
     resources/flat_white/flat_white.qrc
     resources/documents/documents.qrc
     resources/shaders/shaders.qrc
+    resources/project-policy.qrc
     "${CMAKE_CURRENT_BINARY_DIR}/../${Launcher_Branding_LogoQRC}"
 )
 

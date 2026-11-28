@@ -61,6 +61,8 @@ The translation effort for Prism Launcher is hosted on [Weblate](https://hosted.
 
 If you want to build Prism Launcher yourself, check the [build instructions](https://prismlauncher.org/wiki/development/build-instructions).
 
+For a project-specific distribution with one Minecraft version and a SHA-256 mod allow-list, see [the project policy guide](docs/PROJECT_POLICY.md).
+
 ## Sponsors & Partners
 
 We thank all the wonderful backers over at Open Collective! Support Prism Launcher by [becoming a backer](https://opencollective.com/prismlauncher).

@@ -57,6 +57,7 @@
 #include "minecraft/mod/ResourceFolderModel.h"
 #include "minecraft/mod/tasks/LocalModParseTask.h"
 #include "modplatform/ModIndex.h"
+#include "project/ProjectPolicy.h"
 #include "ui/dialogs/CustomMessageBox.h"
 
 ModFolderModel::ModFolderModel(const QDir& dir, MinecraftInstance* instance, bool isIndexed, bool createDir, QObject* parent)
@@ -79,6 +80,20 @@ ModFolderModel::ModFolderModel(const QDir& dir, MinecraftInstance* instance, boo
     m_dir.setFilter(QDir::Readable | QDir::NoDotAndDotDot | QDir::Files);
 
     connect(this, &ModFolderModel::parseFinished, this, &ModFolderModel::onParseFinished);
+}
+
+bool ModFolderModel::installResource(QString path)
+{
+    const auto& policy = ProjectPolicy::current();
+    if (policy.enabled()) {
+        QString reason;
+        if (!policy.validateModFile(QFileInfo(path), &reason)) {
+            qWarning() << "Project policy rejected mod installation:" << path << reason;
+            return false;
+        }
+    }
+
+    return ResourceFolderModel::installResource(std::move(path));
 }
 
 QVariant ModFolderModel::data(const QModelIndex& index, int role) const
