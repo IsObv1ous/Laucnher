@@ -41,7 +41,8 @@ void ProjectPolicyCheck::executeTask()
                                         profile->getComponentVersion("net.minecraftforge"));
     }
 
-    errors.append(policy.validateModDirectories({ instance->modsRoot(), instance->coreModsDir(), instance->nilModsDir(), instance->jarModsDir() }));
+    errors.append(
+        policy.validateModDirectories({ instance->modsRoot(), instance->coreModsDir(), instance->nilModsDir(), instance->jarModsDir() }));
 
     if (errors.isEmpty()) {
         emitSucceeded();
