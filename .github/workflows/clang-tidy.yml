@@ -43,6 +43,27 @@ jobs:
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
+          set +e
           nix develop --command bash -c '
             clang-tidy -verify-config && git diff -U0 --no-color "$BASE_REF" | clang-tidy-diff.py -p1 -quiet -only-check-in-db
-          '
+          ' > "$RUNNER_TEMP/clang-tidy.log" 2>&1
+          status=$?
+
+          python3 - "$RUNNER_TEMP/clang-tidy.log" <<'PY'
+          import re
+          import sys
+
+          diagnostic = re.compile(r"^(.*?):(\d+):(\d+): (warning|error): (.*?)(?: \[(.*?)\])?$")
+          with open(sys.argv[1], encoding="utf-8") as log:
+              for line in log:
+                  match = diagnostic.match(line.rstrip())
+                  if match is None:
+                      continue
+                  path, line_number, column, severity, message, check = match.groups()
+                  annotation = f"{message} [{check}]" if check else message
+                  level = "error" if severity == "error" else "warning"
+                  print(f"::{level} file={path},line={line_number},col={column}::{annotation}")
+          PY
+
+          cat "$RUNNER_TEMP/clang-tidy.log"
+          exit "$status"
