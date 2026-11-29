@@ -9,6 +9,7 @@
 
 #include "ProjectPolicyCheck.h"
 
+#include "launch/LaunchTask.h"
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/PackProfile.h"
 #include "modplatform/ModIndex.h"
