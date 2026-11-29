@@ -23,6 +23,9 @@ runs:
 
     - name: Setup vcpkg cache
       if: ${{ inputs.build-type == 'Debug' }}
+      # The binary cache is optional; a transient NuGet/cache failure must not
+      # prevent vcpkg from building dependencies locally.
+      continue-on-error: true
       shell: bash
       env:
         USERNAME: ${{ github.repository_owner }}
