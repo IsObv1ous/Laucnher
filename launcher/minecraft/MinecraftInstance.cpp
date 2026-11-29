@@ -65,9 +65,11 @@
 #include "minecraft/launch/LauncherPartLaunch.h"
 #include "minecraft/launch/ModMinecraftJar.h"
 #include "minecraft/launch/PrintInstanceInfo.h"
+#include "minecraft/launch/ProjectPolicyCheck.h"
 #include "minecraft/launch/ReconstructAssets.h"
 #include "minecraft/launch/ScanModFolders.h"
 #include "minecraft/launch/VerifyJavaInstall.h"
+#include "project/ProjectPolicy.h"
 
 #include "minecraft/update/AssetUpdateTask.h"
 #include "minecraft/update/FoldersTask.h"
@@ -191,8 +193,12 @@ void MinecraftInstance::loadSpecificSettings()
     auto locationOverride = m_settings->registerSetting("OverrideJavaLocation", false);
     auto argsOverride = m_settings->registerSetting("OverrideJavaArgs", false);
     m_settings->registerSetting("AutomaticJava", false);
-    m_settings->registerSetting("UseLatestMinecraftVersion", false);
+    auto useLatestMinecraftVersion = m_settings->registerSetting("UseLatestMinecraftVersion", false);
     m_settings->registerSetting("UseLatestMinecraftVersionType", "release");
+
+    if (ProjectPolicy::current().enabled()) {
+        useLatestMinecraftVersion->set(false);
+    }
 
     if (auto global_settings = globalSettings()) {
         m_settings->registerOverride(global_settings->getSetting("JavaPath"), locationOverride);
@@ -1194,6 +1200,12 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
     {
         auto mode = session->launchMode != LaunchMode::Offline ? Net::Mode::Online : Net::Mode::Offline;
         process->appendStep(makeShared<TaskStepWrapper>(pptr, makeShared<MinecraftLoadAndCheck>(this, mode)));
+    }
+
+    // Enforce the project distribution's fixed version and mod catalog before
+    // downloading libraries or applying any jar mod.
+    {
+        process->appendStep(makeShared<ProjectPolicyCheck>(pptr));
     }
 
     // check java

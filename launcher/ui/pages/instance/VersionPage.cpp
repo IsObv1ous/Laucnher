@@ -70,6 +70,7 @@
 #include "icons/IconList.h"
 #include "minecraft/PackProfile.h"
 #include "minecraft/auth/AccountList.h"
+#include "project/ProjectPolicy.h"
 
 #include "meta/Index.h"
 #include "meta/VersionList.h"
@@ -138,6 +139,10 @@ VersionPage::VersionPage(MinecraftInstance* inst, QWidget* parent) : QMainWindow
 
     reloadPackProfile();
 
+    if (ProjectPolicy::current().enabled()) {
+        ui->packageView->setEnabled(false);
+    }
+
     auto proxy = new IconProxy(ui->packageView);
     proxy->setSourceModel(m_profile);
 
@@ -161,6 +166,9 @@ VersionPage::VersionPage(MinecraftInstance* inst, QWidget* parent) : QMainWindow
     preselect(0);
     connect(ui->packageView, &QWidget::customContextMenuRequested, this, &VersionPage::showContextMenu);
     connect(ui->packageView, &QAbstractItemView::activated, this, [this](const QModelIndex& index) {
+        if (ProjectPolicy::current().enabled()) {
+            return;
+        }
         auto component = m_profile->getComponent(index.row());
         component->setEnabled(!component->isEnabled());
     });
@@ -222,6 +230,15 @@ void VersionPage::updateVersionControls()
 
 void VersionPage::updateButtons(int row)
 {
+    if (ProjectPolicy::current().enabled()) {
+        for (auto* action : { ui->actionRemove, ui->actionMove_down, ui->actionMove_up, ui->actionChange_version, ui->actionEdit,
+                              ui->actionCustomize, ui->actionRevert, ui->actionInstall_Loader, ui->actionAdd_to_Minecraft_jar,
+                              ui->actionReplace_Minecraft_jar, ui->actionAdd_Agents, ui->actionAdd_Empty, ui->actionImport_Components }) {
+            action->setEnabled(false);
+        }
+        return;
+    }
+
     if (row == -1)
         row = currentRow();
     auto patch = m_profile->getComponent(row);

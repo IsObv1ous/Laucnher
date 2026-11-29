@@ -134,6 +134,7 @@
 #include "Json.h"
 
 #include "MMCTime.h"
+#include "project/ProjectPolicy.h"
 
 namespace {
 QString profileInUseFilter(const QString& profile, bool used)
@@ -236,6 +237,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->actionREDDIT->setVisible(!BuildConfig.SUBREDDIT_URL.isEmpty());
 
         ui->actionCheckUpdate->setVisible(APPLICATION->updaterEnabled());
+
+        if (ProjectPolicy::current().enabled()) {
+            ui->actionAddInstance->setVisible(false);
+            ui->actionAddInstance->setEnabled(false);
+        }
 
 #ifndef Q_OS_MACOS
         ui->actionAddToPATH->setVisible(false);
@@ -556,6 +562,7 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
 
         auto* actionCreateInstance = new QAction(tr("&Create instance"), menu);
         actionCreateInstance->setToolTip(ui->actionAddInstance->toolTip());
+        actionCreateInstance->setEnabled(!ProjectPolicy::current().enabled());
         if (!group.isNull()) {
             QVariantMap instanceActionData;
             instanceActionData["group"] = group;
@@ -892,6 +899,14 @@ void MainWindow::on_actionCopyInstance_triggered()
 
 void MainWindow::addInstance(const QString& url, const QMap<QString, QString>& extra_info)
 {
+    if (ProjectPolicy::current().enabled()) {
+        CustomMessageBox::selectable(this, tr("Project mode"),
+                                     tr("Creating or importing external instances is disabled by the project policy."),
+                                     QMessageBox::Information)
+            ->show();
+        return;
+    }
+
     QString groupName;
     do {
         QObject* obj = sender();
@@ -930,6 +945,14 @@ void MainWindow::on_actionAddInstance_triggered()
 
 void MainWindow::processURLs(QList<QUrl> urls)
 {
+    if (ProjectPolicy::current().enabled()) {
+        CustomMessageBox::selectable(this, tr("Project mode"),
+                                     tr("External imports are disabled. Install only files from the project's mod catalog."),
+                                     QMessageBox::Information)
+            ->show();
+        return;
+    }
+
     // NOTE: This loop only processes one dropped file!
     for (auto& url : urls) {
         if (url.isEmpty() || url.toString().trimmed().isEmpty())

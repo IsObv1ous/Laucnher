@@ -61,6 +61,7 @@ class ModFolderPage : public ExternalResourcesPage {
     virtual bool shouldDisplay() const override;
 
    public slots:
+    void updateActions() override;
     void updateFrame(const QModelIndex& current, const QModelIndex& previous) override;
 
    private slots:

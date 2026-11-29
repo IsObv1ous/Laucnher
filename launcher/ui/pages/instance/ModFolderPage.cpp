@@ -64,6 +64,7 @@
 #include "minecraft/VersionFilterData.h"
 #include "minecraft/mod/Mod.h"
 #include "minecraft/mod/ModFolderModel.h"
+#include "project/ProjectPolicy.h"
 
 #include "tasks/ConcurrentTask.h"
 #include "tasks/Task.h"
@@ -75,6 +76,19 @@ ModFolderPage::ModFolderPage(MinecraftInstance* inst, ModFolderModel* model, QWi
     m_ui->actionDownloadItem->setText(tr("Download Mods"));
     m_ui->actionDownloadItem->setToolTip(tr("Download mods from online mod platforms"));
     m_ui->actionDownloadItem->setEnabled(true);
+
+    const bool projectMode = ProjectPolicy::current().enabled();
+    if (projectMode) {
+        // The project catalog is the only source of mods in a locked build.
+        // The actual allow-list check also runs in the launch pipeline, so this
+        // is only a UX guard and not the security boundary.
+        m_ui->actionDownloadItem->setEnabled(false);
+        m_ui->actionDownloadItem->setToolTip(tr("Online mod downloads are disabled by the project policy."));
+        m_ui->actionUpdateItem->setEnabled(false);
+        m_ui->actionChangeVersion->setEnabled(false);
+        m_ui->actionAddItem->setEnabled(false);
+    }
+
     m_ui->actionsToolbar->insertActionBefore(m_ui->actionAddItem, m_ui->actionDownloadItem);
 
     connect(m_ui->actionDownloadItem, &QAction::triggered, this, &ModFolderPage::downloadMods);
@@ -132,6 +146,19 @@ ModFolderPage::ModFolderPage(MinecraftInstance* inst, ModFolderModel* model, QWi
 bool ModFolderPage::shouldDisplay() const
 {
     return true;
+}
+
+void ModFolderPage::updateActions()
+{
+    ExternalResourcesPage::updateActions();
+    if (!ProjectPolicy::current().enabled()) {
+        return;
+    }
+
+    m_ui->actionDownloadItem->setEnabled(false);
+    m_ui->actionUpdateItem->setEnabled(false);
+    m_ui->actionChangeVersion->setEnabled(false);
+    m_ui->actionAddItem->setEnabled(false);
 }
 
 void ModFolderPage::updateFrame(const QModelIndex& current, [[maybe_unused]] const QModelIndex& previous)
