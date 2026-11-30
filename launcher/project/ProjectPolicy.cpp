@@ -10,13 +10,13 @@
 #include "ProjectPolicy.h"
 
 #include <QCryptographicHash>
+#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
-#include <QDebug>
 #include <QRegularExpression>
 #include <QSet>
 #include <utility>
@@ -32,7 +32,7 @@ QString normalizedFileName(const QFileInfo& file)
     return result;
 }
 
-QString normalizedLoader(QString loader)
+QString normalizedLoader(const QString& loader)
 {
     return loader.trimmed().toLower();
 }
@@ -92,8 +92,8 @@ ProjectPolicy ProjectPolicy::fromJson(const QByteArray& json, QString* error)
     if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
         policy.m_enabled = true;
         policy.m_valid = false;
-        policy.m_error = parseError.errorString().isEmpty() ? QStringLiteral("the document must be a JSON object")
-                                                            : parseError.errorString();
+        policy.m_error =
+            parseError.errorString().isEmpty() ? QStringLiteral("the document must be a JSON object") : parseError.errorString();
         setError(error, policy.m_error);
         return policy;
     }
@@ -180,9 +180,9 @@ QStringList ProjectPolicy::validateVersion(const QString& actualMinecraftVersion
 
     QStringList errors;
     if (actualMinecraftVersion != m_minecraftVersion) {
-        errors.append(QStringLiteral("Minecraft %1 is not allowed; required version is %2")
-                          .arg(actualMinecraftVersion.isEmpty() ? QStringLiteral("(missing)") : actualMinecraftVersion,
-                               m_minecraftVersion));
+        errors.append(
+            QStringLiteral("Minecraft %1 is not allowed; required version is %2")
+                .arg(actualMinecraftVersion.isEmpty() ? QStringLiteral("(missing)") : actualMinecraftVersion, m_minecraftVersion));
     }
 
     QStringList loaders;

@@ -23,22 +23,40 @@ runs:
 
     - name: Setup vcpkg cache
       if: ${{ inputs.build-type == 'Debug' }}
+      # The binary cache is optional; a transient NuGet/cache failure must not
+      # prevent vcpkg from building dependencies locally.
+      continue-on-error: true
       shell: bash
       env:
         USERNAME: ${{ github.repository_owner }}
         GITHUB_TOKEN: ${{ github.token }}
         FEED_URL: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
       run: |
-        mono `vcpkg fetch nuget | tail -n 1` \
+        set +e
+        nuget=$(vcpkg fetch nuget | tail -n 1)
+        if [[ -z "$nuget" || ! -f "$nuget" ]]; then
+          echo "::warning::NuGet is unavailable; continuing without the vcpkg binary cache."
+          exit 0
+        fi
+
+        mono "$nuget" \
           sources add \
           -Source "$FEED_URL" \
           -StorePasswordInClearText \
           -Name GitHubPackages \
           -UserName "$USERNAME" \
           -Password "$GITHUB_TOKEN"
-        mono `vcpkg fetch nuget | tail -n 1` \
-          setapikey "$GITHUB_TOKEN" \
-          -Source "$FEED_URL"
+        if [[ $? -ne 0 ]]; then
+          echo "::warning::The vcpkg binary cache could not be configured; continuing without it."
+          exit 0
+        fi
+
+        mono "$nuget" setapikey "$GITHUB_TOKEN" -Source "$FEED_URL"
+        if [[ $? -ne 0 ]]; then
+          echo "::warning::The vcpkg binary cache credentials could not be configured; continuing without it."
+          exit 0
+        fi
+
         echo "VCPKG_BINARY_SOURCES=clear;nuget,$FEED_URL,readwrite" >> "$GITHUB_ENV"
 
     - name: Setup vcpkg environment

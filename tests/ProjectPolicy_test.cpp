@@ -44,7 +44,8 @@ class ProjectPolicyTest : public QObject {
                 "fileName": "detective-mod.jar",
                 "sha256": "%1"
             }]
-        })json").arg(QString::fromLatin1(hash));
+        })json")
+                              .arg(QString::fromLatin1(hash));
         const auto policy = ProjectPolicy::fromJson(json.toUtf8());
 
         const auto modPath = directory.filePath("detective-mod.jar");
@@ -77,7 +78,7 @@ class ProjectPolicyTest : public QObject {
             "modLoader": "forge",
             "mods": [{"fileName": "missing-hash.jar"}]
         })json",
-                                                     &error);
+                                                    &error);
 
         QVERIFY(!policy.valid());
         QVERIFY(!error.isEmpty());

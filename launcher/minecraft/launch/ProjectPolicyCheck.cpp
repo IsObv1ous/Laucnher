@@ -9,6 +9,7 @@
 
 #include "ProjectPolicyCheck.h"
 
+#include "launch/LaunchTask.h"
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/PackProfile.h"
 #include "modplatform/ModIndex.h"
@@ -41,7 +42,8 @@ void ProjectPolicyCheck::executeTask()
                                         profile->getComponentVersion("net.minecraftforge"));
     }
 
-    errors.append(policy.validateModDirectories({ instance->modsRoot(), instance->coreModsDir(), instance->nilModsDir(), instance->jarModsDir() }));
+    errors.append(
+        policy.validateModDirectories({ instance->modsRoot(), instance->coreModsDir(), instance->nilModsDir(), instance->jarModsDir() }));
 
     if (errors.isEmpty()) {
         emitSucceeded();
