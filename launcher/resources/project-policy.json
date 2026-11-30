@@ -1,5 +1,5 @@
 {
-    "enabled": false,
+    "enabled": true,
     "minecraftVersion": "1.21.1",
     "modLoader": "forge",
     "forgeVersion": "",
